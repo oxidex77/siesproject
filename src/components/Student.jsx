@@ -28,6 +28,7 @@ import {
   LinearProgress,
   Avatar,
   Paper,
+  Stack,
 } from '@mui/material';
 import {
   Restaurant as RestaurantIcon,
@@ -95,7 +96,7 @@ const Student = ({
     return Object.entries(cart).reduce((total, [key, count]) => {
       const [vendorId, itemId] = key.split('-');
       const vendor = mockData.vendors[vendorId];
-      const item = vendor?.menu[itemId];
+      const item = vendor?.menu?.[itemId];
       return total + (item?.price || 0) * count;
     }, 0);
   };
@@ -105,18 +106,20 @@ const Student = ({
       if (count > 0) {
         const [vendorId, itemId] = key.split('-');
         const vendor = mockData.vendors[vendorId];
-        const item = vendor.menu[itemId];
+        const item = vendor?.menu?.[itemId];
         
-        for (let i = 0; i < count; i++) {
-          addOrder({
-            vendorId,
-            vendorName: vendor.name,
-            itemId,
-            itemName: item.name,
-            price: item.price,
-            mbaProgram,
-            paymentMethod,
-          });
+        if (vendor && item) {
+          for (let i = 0; i < count; i++) {
+            addOrder({
+              vendorId,
+              vendorName: vendor.name,
+              itemId,
+              itemName: item.name,
+              price: item.price,
+              mbaProgram,
+              paymentMethod,
+            });
+          }
         }
       }
     });
@@ -244,7 +247,7 @@ const Student = ({
             {/* Menu Items */}
             <Box sx={{ p: 2 }}>
               <Grid container spacing={2}>
-                {Object.entries(vendor.menu).map(([itemId, item]) => (
+                {vendor.menu && Object.entries(vendor.menu).map(([itemId, item]) => (
                   <Grid item xs={12} sm={6} lg={4} key={itemId}>
                     <Card
                       elevation={2}
@@ -421,9 +424,9 @@ const Student = ({
     const itemsToCompare = compareItems.map(key => {
       const [vendorId, itemId] = key.split('-');
       const vendor = mockData.vendors[vendorId];
-      const item = vendor.menu[itemId];
+      const item = vendor?.menu?.[itemId];
       return { vendor, item, key };
-    });
+    }).filter(({ vendor, item }) => vendor && item);
 
     return (
       <Grid container spacing={3}>
@@ -719,8 +722,8 @@ const Student = ({
           )}
           {activeTab === 2 && (
             <Grid container spacing={3}>
-              {vendors.map(vendor => (
-                vendor.discounts?.map((discount, index) => (
+              {vendors.filter(vendor => vendor.discounts && vendor.discounts.length > 0).map(vendor => (
+                vendor.discounts.map((discount, index) => (
                   <Grid item xs={12} md={6} key={`${vendor.id}-${index}`}>
                     <Card elevation={6} sx={{ borderRadius: 3, border: `2px solid ${getVendorColor(vendor.id)}30` }}>
                       <CardContent sx={{ p: 3 }}>
@@ -752,7 +755,7 @@ const Student = ({
           {activeTab === 3 && renderMyOrders()}
         </Box>
 
-        {/* Cart Dialog */}
+        {/* Cart Dialog - FIXED TYPOGRAPHY NESTING */}
         <Dialog 
           open={orderDialog} 
           onClose={() => setOrderDialog(false)} 
@@ -764,7 +767,7 @@ const Student = ({
         >
           <DialogTitle sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="h5" fontWeight="bold">Your Cart</Typography>
+              <Box>Your Cart</Box>
               <IconButton onClick={() => setOrderDialog(false)}>
                 <CloseIcon />
               </IconButton>
@@ -775,7 +778,10 @@ const Student = ({
               if (count === 0) return null;
               const [vendorId, itemId] = key.split('-');
               const vendor = mockData.vendors[vendorId];
-              const item = vendor.menu[itemId];
+              const item = vendor?.menu?.[itemId];
+              
+              if (!vendor || !item) return null;
+              
               return (
                 <Box key={key} sx={{ 
                   display: 'flex', 

@@ -32,6 +32,8 @@ import {
   Avatar,
   LinearProgress,
   Divider,
+  Stack,
+  Badge,
 } from '@mui/material';
 import {
   Store as StoreIcon,
@@ -46,6 +48,8 @@ import {
   Phone as PhoneIcon,
   Star as StarIcon,
   Analytics as AnalyticsIcon,
+  AccessTime as TimeIcon,
+  MonetizationOn as MoneyIcon,
 } from '@mui/icons-material';
 import mockData from '../data/mockData';
 
@@ -105,7 +109,6 @@ const Vendor = ({ orders, updateOrderStatus, selectedVendor, setSelectedVendor }
   };
 
   const handleAddNewItem = () => {
-    // In a real app, this would update the backend
     setSnackbar({
       open: true,
       message: 'New item would be added to menu',
@@ -115,270 +118,466 @@ const Vendor = ({ orders, updateOrderStatus, selectedVendor, setSelectedVendor }
     setNewItem({ name: '', price: '', category: '', description: '', image: '🍛' });
   };
 
+  const getVendorColor = (vendorId) => {
+    const colors = {
+      'sangeetas-kitchen': '#6a1b9a',
+      'sai-tiffin': '#2196f3',
+      'vishal-tiffin': '#4caf50',
+      'guju-aunty': '#ff8f00'
+    };
+    return colors[vendorId] || '#6a1b9a';
+  };
+
   const renderDashboard = () => (
-    <Grid container spacing={3}>
+    <Box>
       {/* Vendor Info Card */}
-      <Grid item xs={12}>
-        <Card sx={{ background: 'linear-gradient(135deg, #6a1b9a 0%, #9c27b0 100%)', color: 'white' }}>
-          <CardContent>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-              <Avatar
-                sx={{
-                  width: 80,
-                  height: 80,
-                  backgroundColor: 'rgba(255,255,255,0.2)',
-                  fontSize: '2rem',
-                  fontWeight: 'bold'
-                }}
-              >
-                {vendor.name.charAt(0)}
-              </Avatar>
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="h4" fontWeight="bold" gutterBottom>
-                  {vendor.name}
-                </Typography>
-                {vendor.subtitle && (
-                  <Typography variant="h6" sx={{ opacity: 0.9, mb: 1 }}>
-                    {vendor.subtitle}
-                  </Typography>
-                )}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <StarIcon />
-                    <Typography>{vendor.rating}/5.0</Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <PhoneIcon />
-                    <Typography>{vendor.contact}</Typography>
-                  </Box>
-                </Box>
-                <Typography sx={{ opacity: 0.8 }}>
-                  {vendor.description}
+      <Paper
+        elevation={0}
+        sx={{
+          background: 'white',
+          borderRadius: 4,
+          p: 4,
+          mb: 4,
+          border: `3px solid ${getVendorColor(selectedVendor)}20`,
+          position: 'relative',
+          overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 6,
+            background: `linear-gradient(90deg, ${getVendorColor(selectedVendor)}, ${getVendorColor(selectedVendor)}dd)`,
+          }
+        }}
+      >
+        <Grid container spacing={3} alignItems="center">
+          <Grid item>
+            <Avatar
+              sx={{
+                width: 100,
+                height: 100,
+                background: `linear-gradient(135deg, ${getVendorColor(selectedVendor)}, ${getVendorColor(selectedVendor)}dd)`,
+                fontSize: '2.5rem',
+                fontWeight: 'bold',
+                boxShadow: `0 12px 30px ${getVendorColor(selectedVendor)}40`,
+              }}
+            >
+              {vendor.name.charAt(0)}
+            </Avatar>
+          </Grid>
+          <Grid item xs>
+            <Typography variant="h3" fontWeight="bold" color="text.primary" gutterBottom>
+              {vendor.name}
+            </Typography>
+            {vendor.subtitle && (
+              <Typography variant="h6" color="text.secondary" gutterBottom sx={{ fontWeight: 500 }}>
+                {vendor.subtitle}
+              </Typography>
+            )}
+            <Stack direction="row" spacing={3} alignItems="center" sx={{ mb: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <StarIcon sx={{ color: '#ffa726' }} />
+                <Typography variant="h6" fontWeight="600" color={getVendorColor(selectedVendor)}>
+                  {vendor.rating}/5.0
                 </Typography>
               </Box>
-            </Box>
-          </CardContent>
-        </Card>
-      </Grid>
+              <Chip 
+                icon={<PhoneIcon sx={{ fontSize: 16 }} />}
+                label={vendor.contact}
+                variant="outlined"
+                sx={{ 
+                  borderColor: getVendorColor(selectedVendor),
+                  color: getVendorColor(selectedVendor),
+                  fontWeight: 600,
+                  fontSize: '0.95rem'
+                }}
+              />
+            </Stack>
+            <Typography variant="body1" color="text.secondary" sx={{ fontSize: '1.1rem', lineHeight: 1.6 }}>
+              {vendor.description}
+            </Typography>
+          </Grid>
+        </Grid>
+      </Paper>
 
       {/* Stats Cards */}
-      <Grid item xs={12} sm={6} md={3}>
-        <Card>
-          <CardContent sx={{ textAlign: 'center' }}>
-            <NotificationIcon sx={{ fontSize: 40, color: 'warning.main', mb: 1 }} />
-            <Typography variant="h4" fontWeight="bold" color="warning.main">
-              {stats.pendingCount}
-            </Typography>
-            <Typography color="text.secondary">Pending Orders</Typography>
-          </CardContent>
-        </Card>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3}>
-        <Card>
-          <CardContent sx={{ textAlign: 'center' }}>
-            <TrendingIcon sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
-            <Typography variant="h4" fontWeight="bold" color="primary.main">
-              {stats.todayOrders}
-            </Typography>
-            <Typography color="text.secondary">Today's Orders</Typography>
-          </CardContent>
-        </Card>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3}>
-        <Card>
-          <CardContent sx={{ textAlign: 'center' }}>
-            <AnalyticsIcon sx={{ fontSize: 40, color: 'success.main', mb: 1 }} />
-            <Typography variant="h4" fontWeight="bold" color="success.main">
-              ₹{stats.todayRevenue}
-            </Typography>
-            <Typography color="text.secondary">Today's Revenue</Typography>
-          </CardContent>
-        </Card>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3}>
-        <Card>
-          <CardContent sx={{ textAlign: 'center' }}>
-            <RestaurantIcon sx={{ fontSize: 40, color: 'secondary.main', mb: 1 }} />
-            <Typography variant="h4" fontWeight="bold" color="secondary.main">
-              ₹{stats.avgOrderValue}
-            </Typography>
-            <Typography color="text.secondary">Avg Order Value</Typography>
-          </CardContent>
-        </Card>
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card
+            elevation={0}
+            sx={{
+              background: 'white',
+              borderRadius: 3,
+              border: '2px solid #ff980020',
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                transform: 'translateY(-4px)',
+                boxShadow: '0 12px 30px rgba(255, 152, 0, 0.2)',
+              }
+            }}
+          >
+            <CardContent sx={{ textAlign: 'center', p: 3 }}>
+              <Box
+                sx={{
+                  width: 70,
+                  height: 70,
+                  borderRadius: '50%',
+                  backgroundColor: '#fff3e0',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 2,
+                }}
+              >
+                <Badge badgeContent={stats.pendingCount} color="error">
+                  <NotificationIcon sx={{ fontSize: 32, color: '#ff9800' }} />
+                </Badge>
+              </Box>
+              <Typography variant="h3" fontWeight="bold" color="#ff9800" gutterBottom>
+                {stats.pendingCount}
+              </Typography>
+              <Typography variant="h6" color="text.secondary" fontWeight="600">
+                Pending Orders
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        
+        <Grid item xs={12} sm={6} md={3}>
+          <Card
+            elevation={0}
+            sx={{
+              background: 'white',
+              borderRadius: 3,
+              border: '2px solid #6a1b9a20',
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                transform: 'translateY(-4px)',
+                boxShadow: '0 12px 30px rgba(106, 27, 154, 0.2)',
+              }
+            }}
+          >
+            <CardContent sx={{ textAlign: 'center', p: 3 }}>
+              <Box
+                sx={{
+                  width: 70,
+                  height: 70,
+                  borderRadius: '50%',
+                  backgroundColor: '#f3e5f5',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 2,
+                }}
+              >
+                <TrendingIcon sx={{ fontSize: 32, color: '#6a1b9a' }} />
+              </Box>
+              <Typography variant="h3" fontWeight="bold" color="#6a1b9a" gutterBottom>
+                {stats.todayOrders}
+              </Typography>
+              <Typography variant="h6" color="text.secondary" fontWeight="600">
+                Today's Orders
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        
+        <Grid item xs={12} sm={6} md={3}>
+          <Card
+            elevation={0}
+            sx={{
+              background: 'white',
+              borderRadius: 3,
+              border: '2px solid #4caf5020',
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                transform: 'translateY(-4px)',
+                boxShadow: '0 12px 30px rgba(76, 175, 80, 0.2)',
+              }
+            }}
+          >
+            <CardContent sx={{ textAlign: 'center', p: 3 }}>
+              <Box
+                sx={{
+                  width: 70,
+                  height: 70,
+                  borderRadius: '50%',
+                  backgroundColor: '#e8f5e8',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 2,
+                }}
+              >
+                <MoneyIcon sx={{ fontSize: 32, color: '#4caf50' }} />
+              </Box>
+              <Typography variant="h3" fontWeight="bold" color="#4caf50" gutterBottom>
+                ₹{stats.todayRevenue}
+              </Typography>
+              <Typography variant="h6" color="text.secondary" fontWeight="600">
+                Today's Revenue
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        
+        <Grid item xs={12} sm={6} md={3}>
+          <Card
+            elevation={0}
+            sx={{
+              background: 'white',
+              borderRadius: 3,
+              border: '2px solid #ff8f0020',
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                transform: 'translateY(-4px)',
+                boxShadow: '0 12px 30px rgba(255, 143, 0, 0.2)',
+              }
+            }}
+          >
+            <CardContent sx={{ textAlign: 'center', p: 3 }}>
+              <Box
+                sx={{
+                  width: 70,
+                  height: 70,
+                  borderRadius: '50%',
+                  backgroundColor: '#fff8e1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  mx: 'auto',
+                  mb: 2,
+                }}
+              >
+                <RestaurantIcon sx={{ fontSize: 32, color: '#ff8f00' }} />
+              </Box>
+              <Typography variant="h3" fontWeight="bold" color="#ff8f00" gutterBottom>
+                ₹{stats.avgOrderValue}
+              </Typography>
+              <Typography variant="h6" color="text.secondary" fontWeight="600">
+                Avg Order Value
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
       </Grid>
 
       {/* Recent Orders */}
-      <Grid item xs={12}>
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Recent Orders
-            </Typography>
-            {pendingOrders.length === 0 ? (
-              <Alert severity="info">No pending orders at the moment.</Alert>
-            ) : (
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Order ID</TableCell>
-                      <TableCell>Item</TableCell>
-                      <TableCell>Student</TableCell>
-                      <TableCell>Amount</TableCell>
-                      <TableCell>Time</TableCell>
-                      <TableCell>Action</TableCell>
+      <Card elevation={0} sx={{ background: 'white', borderRadius: 4, border: '1px solid #e0e0e0' }}>
+        <CardContent sx={{ p: 4 }}>
+          <Typography variant="h5" fontWeight="bold" gutterBottom color="text.primary">
+            Recent Orders
+          </Typography>
+          {pendingOrders.length === 0 ? (
+            <Alert 
+              severity="info" 
+              sx={{ 
+                borderRadius: 3,
+                '& .MuiAlert-message': { fontSize: '1.1rem', fontWeight: 500 }
+              }}
+            >
+              No pending orders at the moment.
+            </Alert>
+          ) : (
+            <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid #e0e0e0', borderRadius: 3 }}>
+              <Table>
+                <TableHead>
+                  <TableRow sx={{ backgroundColor: '#f8f9fa' }}>
+                    <TableCell sx={{ fontWeight: 600, fontSize: '1rem' }}>Order ID</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: '1rem' }}>Item</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: '1rem' }}>Student</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: '1rem' }}>Amount</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: '1rem' }}>Time</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: '1rem' }}>Action</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {pendingOrders.slice(0, 5).map((order) => (
+                    <TableRow key={order.id} sx={{ '&:hover': { backgroundColor: '#f8f9fa' } }}>
+                      <TableCell sx={{ fontWeight: 500 }}>{order.id}</TableCell>
+                      <TableCell sx={{ fontWeight: 500 }}>{order.itemName}</TableCell>
+                      <TableCell>
+                        <Chip 
+                          label={order.mbaProgram} 
+                          size="small" 
+                          color="primary" 
+                          variant="outlined"
+                          sx={{ fontWeight: 500 }}
+                        />
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 600, color: '#4caf50' }}>₹{order.price}</TableCell>
+                      <TableCell sx={{ fontWeight: 500 }}>
+                        {new Date(order.timestamp).toLocaleTimeString()}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="contained"
+                          color="success"
+                          size="small"
+                          startIcon={<CheckIcon />}
+                          onClick={() => handleStatusUpdate(order.id, 'ready')}
+                          sx={{ fontWeight: 600 }}
+                        >
+                          Mark Ready
+                        </Button>
+                      </TableCell>
                     </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {pendingOrders.slice(0, 5).map((order) => (
-                      <TableRow key={order.id}>
-                        <TableCell>{order.id}</TableCell>
-                        <TableCell>{order.itemName}</TableCell>
-                        <TableCell>
-                          <Chip 
-                            label={order.mbaProgram} 
-                            size="small" 
-                            color="primary" 
-                            variant="outlined" 
-                          />
-                        </TableCell>
-                        <TableCell>₹{order.price}</TableCell>
-                        <TableCell>
-                          {new Date(order.timestamp).toLocaleTimeString()}
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            variant="contained"
-                            color="success"
-                            size="small"
-                            startIcon={<CheckIcon />}
-                            onClick={() => handleStatusUpdate(order.id, 'ready')}
-                          >
-                            Mark Ready
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
-          </CardContent>
-        </Card>
-      </Grid>
-    </Grid>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </CardContent>
+      </Card>
+    </Box>
   );
 
   const renderOrders = () => (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h5" fontWeight="bold" color="white">
-          Order Management
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <Chip 
-            label={`${pendingOrders.length} Pending`} 
-            color="warning" 
-            icon={<ScheduleIcon />}
-          />
-          <Chip 
-            label={`${completedOrders.length} Ready`} 
-            color="success" 
-            icon={<CheckIcon />}
-          />
+      <Paper elevation={0} sx={{ background: 'white', borderRadius: 4, p: 4, mb: 4, border: '1px solid #e0e0e0' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+          <Typography variant="h4" fontWeight="bold" color="text.primary">
+            Order Management
+          </Typography>
+          <Stack direction="row" spacing={2}>
+            <Chip 
+              label={`${pendingOrders.length} Pending`} 
+              color="warning" 
+              icon={<ScheduleIcon />}
+              sx={{ fontWeight: 600, fontSize: '1rem', px: 2 }}
+            />
+            <Chip 
+              label={`${completedOrders.length} Ready`} 
+              color="success" 
+              icon={<CheckIcon />}
+              sx={{ fontWeight: 600, fontSize: '1rem', px: 2 }}
+            />
+          </Stack>
         </Box>
-      </Box>
+      </Paper>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={4}>
         <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom color="warning.main">
-                🔔 Pending Orders
+          <Card elevation={0} sx={{ background: 'white', borderRadius: 4, border: '2px solid #ff980020', height: '100%' }}>
+            <CardContent sx={{ p: 4 }}>
+              <Typography variant="h5" fontWeight="bold" gutterBottom sx={{ color: '#ff9800', display: 'flex', alignItems: 'center', gap: 1 }}>
+                <ScheduleIcon /> Pending Orders
               </Typography>
               {pendingOrders.length === 0 ? (
-                <Typography color="text.secondary">No pending orders</Typography>
+                <Typography color="text.secondary" sx={{ fontSize: '1.1rem', fontWeight: 500, textAlign: 'center', py: 4 }}>
+                  No pending orders
+                </Typography>
               ) : (
-                pendingOrders.map((order) => (
-                  <Box key={order.id} sx={{ 
-                    p: 2, 
-                    mb: 2, 
-                    border: '1px solid #e0e0e0', 
-                    borderRadius: 2,
-                    '&:hover': { backgroundColor: 'rgba(255, 193, 7, 0.1)' }
-                  }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                      <Typography variant="subtitle1" fontWeight="bold">
-                        {order.itemName}
+                <Stack spacing={3}>
+                  {pendingOrders.map((order) => (
+                    <Paper 
+                      key={order.id} 
+                      elevation={0}
+                      sx={{ 
+                        p: 3, 
+                        border: '1px solid #ff980030', 
+                        borderRadius: 3,
+                        transition: 'all 0.3s ease',
+                        '&:hover': { 
+                          backgroundColor: '#fff8e1',
+                          transform: 'translateX(8px)',
+                          borderColor: '#ff9800'
+                        }
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                        <Typography variant="h6" fontWeight="bold" color="text.primary">
+                          {order.itemName}
+                        </Typography>
+                        <Typography variant="h5" fontWeight="bold" color="#4caf50">
+                          ₹{order.price}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body1" color="text.secondary" gutterBottom sx={{ fontWeight: 500 }}>
+                        Order ID: {order.id} • {order.mbaProgram} Student
                       </Typography>
-                      <Typography variant="h6" color="primary">
-                        ₹{order.price}
+                      <Typography variant="body2" color="text.secondary" gutterBottom sx={{ fontWeight: 500 }}>
+                        Ordered at: {new Date(order.timestamp).toLocaleString()}
                       </Typography>
-                    </Box>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      Order ID: {order.id} • {order.mbaProgram} Student
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      Ordered at: {new Date(order.timestamp).toLocaleString()}
-                    </Typography>
-                    <Box sx={{ mt: 2, display: 'flex', gap: 1 }}>
                       <Button
                         variant="contained"
                         color="success"
-                        size="small"
                         startIcon={<CheckIcon />}
                         onClick={() => handleStatusUpdate(order.id, 'ready')}
                         fullWidth
+                        size="large"
+                        sx={{ 
+                          mt: 2,
+                          fontWeight: 600,
+                          borderRadius: 2,
+                          py: 1.5
+                        }}
                       >
                         Mark as Ready
                       </Button>
-                    </Box>
-                  </Box>
-                ))
+                    </Paper>
+                  ))}
+                </Stack>
               )}
             </CardContent>
           </Card>
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom color="success.main">
-                ✅ Ready for Pickup
+          <Card elevation={0} sx={{ background: 'white', borderRadius: 4, border: '2px solid #4caf5020', height: '100%' }}>
+            <CardContent sx={{ p: 4 }}>
+              <Typography variant="h5" fontWeight="bold" gutterBottom sx={{ color: '#4caf50', display: 'flex', alignItems: 'center', gap: 1 }}>
+                <CheckIcon /> Ready for Pickup
               </Typography>
               {completedOrders.length === 0 ? (
-                <Typography color="text.secondary">No orders ready for pickup</Typography>
+                <Typography color="text.secondary" sx={{ fontSize: '1.1rem', fontWeight: 500, textAlign: 'center', py: 4 }}>
+                  No orders ready for pickup
+                </Typography>
               ) : (
-                completedOrders.map((order) => (
-                  <Box key={order.id} sx={{ 
-                    p: 2, 
-                    mb: 2, 
-                    border: '1px solid #e0e0e0', 
-                    borderRadius: 2,
-                    backgroundColor: 'rgba(76, 175, 80, 0.05)'
-                  }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                      <Typography variant="subtitle1" fontWeight="bold">
-                        {order.itemName}
+                <Stack spacing={3}>
+                  {completedOrders.map((order) => (
+                    <Paper 
+                      key={order.id} 
+                      elevation={0}
+                      sx={{ 
+                        p: 3, 
+                        border: '1px solid #4caf5030', 
+                        borderRadius: 3,
+                        backgroundColor: '#e8f5e8',
+                        transition: 'all 0.3s ease',
+                        '&:hover': { 
+                          backgroundColor: '#c8e6c9',
+                          transform: 'translateX(8px)',
+                        }
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                        <Typography variant="h6" fontWeight="bold" color="text.primary">
+                          {order.itemName}
+                        </Typography>
+                        <Typography variant="h5" fontWeight="bold" color="#4caf50">
+                          ₹{order.price}
+                        </Typography>
+                      </Box>
+                      <Typography variant="body1" color="text.secondary" gutterBottom sx={{ fontWeight: 500 }}>
+                        Order ID: {order.id} • {order.mbaProgram} Student
                       </Typography>
-                      <Typography variant="h6" color="primary">
-                        ₹{order.price}
+                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                        Ready since: {new Date(order.timestamp).toLocaleString()}
                       </Typography>
-                    </Box>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      Order ID: {order.id} • {order.mbaProgram} Student
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Ready since: {new Date(order.timestamp).toLocaleString()}
-                    </Typography>
-                    <Chip 
-                      label="Ready for Pickup" 
-                      color="success" 
-                      size="small" 
-                      sx={{ mt: 1 }}
-                    />
-                  </Box>
-                ))
+                      <Chip 
+                        label="Ready for Pickup" 
+                        color="success" 
+                        sx={{ mt: 2, fontWeight: 600, fontSize: '0.9rem' }}
+                      />
+                    </Paper>
+                  ))}
+                </Stack>
               )}
             </CardContent>
           </Card>
@@ -389,59 +588,88 @@ const Vendor = ({ orders, updateOrderStatus, selectedVendor, setSelectedVendor }
 
   const renderMenu = () => (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h5" fontWeight="bold" color="white">
-          Menu Management
-        </Typography>
-        <Button
-          variant="contained"
-          color="secondary"
-          startIcon={<AddIcon />}
-          onClick={() => setNewItemDialog(true)}
-        >
-          Add New Item
-        </Button>
-      </Box>
+      <Paper elevation={0} sx={{ background: 'white', borderRadius: 4, p: 4, mb: 4, border: '1px solid #e0e0e0' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="h4" fontWeight="bold" color="text.primary">
+            Menu Management
+          </Typography>
+          <Button
+            variant="contained"
+            color="secondary"
+            startIcon={<AddIcon />}
+            onClick={() => setNewItemDialog(true)}
+            size="large"
+            sx={{ fontWeight: 600, px: 3, py: 1.5, borderRadius: 3 }}
+          >
+            Add New Item
+          </Button>
+        </Box>
+      </Paper>
 
       <Grid container spacing={3}>
         {Object.entries(vendor.menu).map(([itemId, item]) => (
           <Grid item xs={12} sm={6} md={4} key={itemId}>
-            <Card sx={{ height: '100%' }}>
-              <CardContent>
+            <Card 
+              elevation={0} 
+              sx={{ 
+                height: '100%',
+                background: 'white',
+                borderRadius: 4,
+                border: '1px solid #e0e0e0',
+                transition: 'all 0.3s ease',
+                '&:hover': {
+                  transform: 'translateY(-4px)',
+                  boxShadow: '0 12px 30px rgba(0,0,0,0.1)',
+                  borderColor: getVendorColor(selectedVendor),
+                }
+              }}
+            >
+              <CardContent sx={{ p: 3 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="h6">{item.image}</Typography>
-                    <Typography variant="h6" fontWeight="bold">
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
+                    <Typography variant="h4">{item.image}</Typography>
+                    <Typography variant="h6" fontWeight="bold" color="text.primary">
                       {item.name}
                     </Typography>
                   </Box>
                   <IconButton
-                    size="small"
                     onClick={() => handleEditItem(itemId, item)}
+                    sx={{ 
+                      color: getVendorColor(selectedVendor),
+                      '&:hover': { backgroundColor: `${getVendorColor(selectedVendor)}10` }
+                    }}
                   >
                     <EditIcon />
                   </IconButton>
                 </Box>
                 
-                <Typography variant="body2" color="text.secondary" paragraph>
+                <Typography variant="body1" color="text.secondary" paragraph sx={{ lineHeight: 1.6 }}>
                   {item.description}
                 </Typography>
                 
-                <Box sx={{ display: 'flex', justify: 'space-between', alignItems: 'center', mb: 2 }}>
-                  <Typography variant="h6" fontWeight="bold" color="primary">
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                  <Typography variant="h5" fontWeight="bold" color={getVendorColor(selectedVendor)}>
                     ₹{item.price}
                   </Typography>
-                  <Chip label={item.category} size="small" variant="outlined" />
+                  <Chip 
+                    label={item.category} 
+                    variant="outlined" 
+                    sx={{ 
+                      borderColor: getVendorColor(selectedVendor),
+                      color: getVendorColor(selectedVendor),
+                      fontWeight: 600
+                    }}
+                  />
                 </Box>
 
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                   {item.isPopular && (
-                    <Chip label="Popular" size="small" color="secondary" />
+                    <Chip label="Popular" size="small" color="secondary" sx={{ fontWeight: 600 }} />
                   )}
                   {item.isSpecial && (
-                    <Chip label="Special" size="small" color="success" />
+                    <Chip label="Special" size="small" color="success" sx={{ fontWeight: 600 }} />
                   )}
-                </Box>
+                </Stack>
               </CardContent>
             </Card>
           </Grid>
@@ -452,15 +680,17 @@ const Vendor = ({ orders, updateOrderStatus, selectedVendor, setSelectedVendor }
 
   const renderAnalytics = () => (
     <Box>
-      <Typography variant="h5" fontWeight="bold" color="white" gutterBottom>
-        Analytics & Insights
-      </Typography>
+      <Paper elevation={0} sx={{ background: 'white', borderRadius: 4, p: 4, mb: 4, border: '1px solid #e0e0e0' }}>
+        <Typography variant="h4" fontWeight="bold" color="text.primary" gutterBottom>
+          Analytics & Insights
+        </Typography>
+      </Paper>
       
-      <Grid container spacing={3}>
+      <Grid container spacing={4}>
         <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
+          <Card elevation={0} sx={{ background: 'white', borderRadius: 4, border: '1px solid #e0e0e0' }}>
+            <CardContent sx={{ p: 4 }}>
+              <Typography variant="h5" fontWeight="bold" gutterBottom color="text.primary">
                 Order Distribution by Program
               </Typography>
               {['core', 'pharma', 'biotech'].map(program => {
@@ -468,19 +698,27 @@ const Vendor = ({ orders, updateOrderStatus, selectedVendor, setSelectedVendor }
                 const percentage = vendorOrders.length > 0 ? (programOrders.length / vendorOrders.length) * 100 : 0;
                 
                 return (
-                  <Box key={program} sx={{ mb: 2 }}>
+                  <Box key={program} sx={{ mb: 3 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2">
+                      <Typography variant="body1" fontWeight="600" color="text.primary">
                         {mockData.mbaPrograms[program]}
                       </Typography>
-                      <Typography variant="body2">
+                      <Typography variant="body1" fontWeight="600" color="text.secondary">
                         {programOrders.length} orders ({percentage.toFixed(1)}%)
                       </Typography>
                     </Box>
                     <LinearProgress 
                       variant="determinate" 
                       value={percentage} 
-                      sx={{ height: 8, borderRadius: 4 }}
+                      sx={{ 
+                        height: 10, 
+                        borderRadius: 5,
+                        backgroundColor: '#f0f0f0',
+                        '& .MuiLinearProgress-bar': {
+                          backgroundColor: getVendorColor(selectedVendor),
+                          borderRadius: 5,
+                        }
+                      }}
                     />
                   </Box>
                 );
@@ -490,38 +728,60 @@ const Vendor = ({ orders, updateOrderStatus, selectedVendor, setSelectedVendor }
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
+          <Card elevation={0} sx={{ background: 'white', borderRadius: 4, border: '1px solid #e0e0e0' }}>
+            <CardContent sx={{ p: 4 }}>
+              <Typography variant="h5" fontWeight="bold" gutterBottom color="text.primary">
                 Popular Items
               </Typography>
-              {Object.entries(vendor.menu)
-                .map(([itemId, item]) => ({
-                  ...item,
-                  orderCount: vendorOrders.filter(order => order.itemName === item.name).length
-                }))
-                .sort((a, b) => b.orderCount - a.orderCount)
-                .slice(0, 5)
-                .map((item, index) => (
-                  <Box key={item.name} sx={{ 
-                    display: 'flex', 
-                    justifyContent: 'space-between', 
-                    alignItems: 'center',
-                    py: 1,
-                    borderBottom: index < 4 ? '1px solid #eee' : 'none'
-                  }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Typography>{item.image}</Typography>
-                      <Typography variant="body2">{item.name}</Typography>
-                    </Box>
-                    <Chip 
-                      label={`${item.orderCount} orders`} 
-                      size="small" 
-                      color="primary" 
-                      variant="outlined"
-                    />
-                  </Box>
-                ))}
+              <Stack spacing={2}>
+                {Object.entries(vendor.menu)
+                  .map(([itemId, item]) => ({
+                    ...item,
+                    orderCount: vendorOrders.filter(order => order.itemName === item.name).length
+                  }))
+                  .sort((a, b) => b.orderCount - a.orderCount)
+                  .slice(0, 5)
+                  .map((item, index) => (
+                    <Paper 
+                      key={item.name} 
+                      elevation={0}
+                      sx={{ 
+                        p: 2, 
+                        border: '1px solid #e0e0e0',
+                        borderRadius: 2,
+                        display: 'flex', 
+                        justifyContent: 'space-between', 
+                        alignItems: 'center',
+                        '&:hover': { backgroundColor: '#f8f9fa' }
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Avatar sx={{ 
+                          bgcolor: index < 3 ? getVendorColor(selectedVendor) : '#grey.400',
+                          width: 32,
+                          height: 32,
+                          fontSize: '0.875rem',
+                          fontWeight: 'bold'
+                        }}>
+                          #{index + 1}
+                        </Avatar>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Typography variant="h6">{item.image}</Typography>
+                          <Typography variant="body1" fontWeight="600">{item.name}</Typography>
+                        </Box>
+                      </Box>
+                      <Chip 
+                        label={`${item.orderCount} orders`} 
+                        variant="outlined"
+                        sx={{ 
+                          borderColor: getVendorColor(selectedVendor),
+                          color: getVendorColor(selectedVendor),
+                          fontWeight: 600
+                        }}
+                      />
+                    </Paper>
+                  ))}
+              </Stack>
             </CardContent>
           </Card>
         </Grid>
@@ -530,156 +790,172 @@ const Vendor = ({ orders, updateOrderStatus, selectedVendor, setSelectedVendor }
   );
 
   return (
-    <Container maxWidth="lg">
-      {/* Header */}
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" fontWeight="bold" color="white" gutterBottom>
-          Vendor Portal
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 3 }}>
-          <FormControl sx={{ minWidth: 200 }}>
-            <InputLabel sx={{ color: 'white' }}>Select Vendor</InputLabel>
+    <Box sx={{ minHeight: '100vh', pb: 6 }}>
+      <Container maxWidth="lg">
+        {/* Header */}
+        <Paper
+          elevation={0}
+          sx={{
+            background: 'white',
+            borderRadius: 4,
+            p: 4,
+            mb: 4,
+            border: '1px solid #e0e0e0',
+          }}
+        >
+          <Typography variant="h3" fontWeight="bold" color="text.primary" gutterBottom>
+            Vendor Portal
+          </Typography>
+          <FormControl sx={{ minWidth: 250 }}>
+            <InputLabel>Select Vendor</InputLabel>
             <Select
               value={selectedVendor}
               onChange={(e) => setSelectedVendor(e.target.value)}
-              sx={{
-                color: 'white',
-                '.MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.3)' },
-                '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.5)' },
-                '.MuiSvgIcon-root': { color: 'white' }
-              }}
+              sx={{ borderRadius: 2 }}
             >
               {Object.entries(mockData.vendors).map(([id, vendor]) => (
                 <MenuItem key={id} value={id}>{vendor.name}</MenuItem>
               ))}
             </Select>
           </FormControl>
+        </Paper>
+
+        {/* Navigation Tabs */}
+        <Paper elevation={0} sx={{ mb: 4, borderRadius: 3, overflow: 'hidden', border: '1px solid #e0e0e0' }}>
+          <Tabs
+            value={activeTab}
+            onChange={handleTabChange}
+            variant="fullWidth"
+            sx={{
+              '& .MuiTab-root': {
+                py: 3,
+                fontSize: '1.1rem',
+                fontWeight: 600,
+                minHeight: 80,
+              }
+            }}
+          >
+            <Tab icon={<StoreIcon sx={{ fontSize: 28 }} />} label="Dashboard" />
+            <Tab icon={<NotificationIcon sx={{ fontSize: 28 }} />} label="Orders" />
+            <Tab icon={<RestaurantIcon sx={{ fontSize: 28 }} />} label="Menu" />
+            <Tab icon={<TrendingIcon sx={{ fontSize: 28 }} />} label="Analytics" />
+          </Tabs>
+        </Paper>
+
+        {/* Content */}
+        <Box sx={{ mt: 4 }}>
+          {activeTab === 0 && renderDashboard()}
+          {activeTab === 1 && renderOrders()}
+          {activeTab === 2 && renderMenu()}
+          {activeTab === 3 && renderAnalytics()}
         </Box>
-      </Box>
 
-      {/* Navigation Tabs */}
-      <Card sx={{ mb: 3 }}>
-        <Tabs
-          value={activeTab}
-          onChange={handleTabChange}
-          variant="fullWidth"
-          sx={{
-            '& .MuiTab-root': {
-              py: 2,
-              fontSize: '1rem',
-              fontWeight: 500,
-            }
-          }}
-        >
-          <Tab icon={<StoreIcon />} label="Dashboard" />
-          <Tab icon={<NotificationIcon />} label="Orders" />
-          <Tab icon={<RestaurantIcon />} label="Menu" />
-          <Tab icon={<TrendingIcon />} label="Analytics" />
-        </Tabs>
-      </Card>
+        {/* Edit Item Dialog */}
+        <Dialog open={editDialog} onClose={() => setEditDialog(false)} maxWidth="sm" fullWidth>
+          <DialogTitle sx={{ pb: 1 }}>
+            <Typography variant="h5" fontWeight="bold">Edit Menu Item</Typography>
+          </DialogTitle>
+          <DialogContent sx={{ pt: 2 }}>
+            <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
+              This is a demo. In a real application, changes would be saved to the database.
+            </Alert>
+            {editingItem && (
+              <Stack spacing={3}>
+                <TextField
+                  label="Item Name"
+                  value={editingItem.name}
+                  onChange={(e) => setEditingItem({...editingItem, name: e.target.value})}
+                  fullWidth
+                  variant="outlined"
+                />
+                <TextField
+                  label="Price"
+                  type="number"
+                  value={editingItem.price}
+                  onChange={(e) => setEditingItem({...editingItem, price: e.target.value})}
+                  fullWidth
+                  variant="outlined"
+                />
+                <TextField
+                  label="Description"
+                  value={editingItem.description}
+                  onChange={(e) => setEditingItem({...editingItem, description: e.target.value})}
+                  multiline
+                  rows={3}
+                  fullWidth
+                  variant="outlined"
+                />
+              </Stack>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ p: 3, gap: 2 }}>
+            <Button onClick={() => setEditDialog(false)} size="large">Cancel</Button>
+            <Button variant="contained" onClick={() => setEditDialog(false)} size="large">
+              Save Changes
+            </Button>
+          </DialogActions>
+        </Dialog>
 
-      {/* Content */}
-      <Box sx={{ mt: 3 }}>
-        {activeTab === 0 && renderDashboard()}
-        {activeTab === 1 && renderOrders()}
-        {activeTab === 2 && renderMenu()}
-        {activeTab === 3 && renderAnalytics()}
-      </Box>
-
-      {/* Edit Item Dialog */}
-      <Dialog open={editDialog} onClose={() => setEditDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Edit Menu Item</DialogTitle>
-        <DialogContent>
-          <Alert severity="info" sx={{ mb: 2 }}>
-            This is a demo. In a real application, changes would be saved to the database.
-          </Alert>
-          {editingItem && (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
+        {/* Add New Item Dialog */}
+        <Dialog open={newItemDialog} onClose={() => setNewItemDialog(false)} maxWidth="sm" fullWidth>
+          <DialogTitle sx={{ pb: 1 }}>
+            <Typography variant="h5" fontWeight="bold">Add New Menu Item</Typography>
+          </DialogTitle>
+          <DialogContent sx={{ pt: 2 }}>
+            <Stack spacing={3}>
               <TextField
                 label="Item Name"
-                value={editingItem.name}
-                onChange={(e) => setEditingItem({...editingItem, name: e.target.value})}
+                value={newItem.name}
+                onChange={(e) => setNewItem({...newItem, name: e.target.value})}
                 fullWidth
+                variant="outlined"
               />
               <TextField
                 label="Price"
                 type="number"
-                value={editingItem.price}
-                onChange={(e) => setEditingItem({...editingItem, price: e.target.value})}
+                value={newItem.price}
+                onChange={(e) => setNewItem({...newItem, price: e.target.value})}
                 fullWidth
+                variant="outlined"
+              />
+              <TextField
+                label="Category"
+                value={newItem.category}
+                onChange={(e) => setNewItem({...newItem, category: e.target.value})}
+                fullWidth
+                variant="outlined"
               />
               <TextField
                 label="Description"
-                value={editingItem.description}
-                onChange={(e) => setEditingItem({...editingItem, description: e.target.value})}
+                value={newItem.description}
+                onChange={(e) => setNewItem({...newItem, description: e.target.value})}
                 multiline
                 rows={3}
                 fullWidth
+                variant="outlined"
               />
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={() => setEditDialog(false)}>
-            Save Changes
-          </Button>
-        </DialogActions>
-      </Dialog>
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ p: 3, gap: 2 }}>
+            <Button onClick={() => setNewItemDialog(false)} size="large">Cancel</Button>
+            <Button variant="contained" onClick={handleAddNewItem} size="large">
+              Add Item
+            </Button>
+          </DialogActions>
+        </Dialog>
 
-      {/* Add New Item Dialog */}
-      <Dialog open={newItemDialog} onClose={() => setNewItemDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Add New Menu Item</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-            <TextField
-              label="Item Name"
-              value={newItem.name}
-              onChange={(e) => setNewItem({...newItem, name: e.target.value})}
-              fullWidth
-            />
-            <TextField
-              label="Price"
-              type="number"
-              value={newItem.price}
-              onChange={(e) => setNewItem({...newItem, price: e.target.value})}
-              fullWidth
-            />
-            <TextField
-              label="Category"
-              value={newItem.category}
-              onChange={(e) => setNewItem({...newItem, category: e.target.value})}
-              fullWidth
-            />
-            <TextField
-              label="Description"
-              value={newItem.description}
-              onChange={(e) => setNewItem({...newItem, description: e.target.value})}
-              multiline
-              rows={3}
-              fullWidth
-            />
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setNewItemDialog(false)}>Cancel</Button>
-          <Button variant="contained" onClick={handleAddNewItem}>
-            Add Item
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Snackbar */}
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={6000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-      >
-        <Alert severity={snackbar.severity}>
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
-    </Container>
+        {/* Snackbar */}
+        <Snackbar
+          open={snackbar.open}
+          autoHideDuration={6000}
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+        >
+          <Alert severity={snackbar.severity} sx={{ fontWeight: 500 }}>
+            {snackbar.message}
+          </Alert>
+        </Snackbar>
+      </Container>
+    </Box>
   );
 };
 
